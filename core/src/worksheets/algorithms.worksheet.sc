@@ -5,12 +5,27 @@ trait Graph[V, E] {
   def neighbours(vertex: V): Set[(V, E)]
 }
 
+// Oriented graph
 def trainGraph: Graph[String, Int] = new Graph[String, Int] {
   def vertices: Set[String] = Set("Paris", "Lyon", "Bordeaux")
   def neighbours(vertex : String): Set[(String, Int)] = vertex match {
     case "Paris" => Set(("Lyon", 450), ("Bordeaux", 300))
     case "Lyon" => Set(("Bordeaux", 200))
     case "Bordeaux" => Set.empty
+    case _ => Set.empty
+  }
+}
+
+// Non-oriented graph
+def noGraph: Graph[String, Any] = new Graph[String, Any] {
+  def vertices: Set[String] = Set("A", "B", "C", "D", "E")
+
+  def neighbours(vertex: String): Set[(String, Any)] = vertex match {
+    case "A" => Set(("B", ()), ("E", ()))
+    case "B" => Set(("A", ()), ("C", ()), ("D", ()))
+    case "C" => Set(("B", ()))
+    case "D" => Set(("B", ()), ("E", ()))
+    case "E" => Set(("A", ()), ("D", ()))
     case _ => Set.empty
   }
 }
@@ -36,7 +51,13 @@ def DFS[V, E](G: Graph[V, E], v: V) = {
   dfsHelper(Set.empty[V],List(v))
 }
 
+DFS(trainGraph, "Bordeaux")
 DFS(trainGraph, "Paris")
+DFS(trainGraph, "Lyon")
+DFS(noGraph, "A")
+DFS(noGraph, "E")
+
+
 
 
 
