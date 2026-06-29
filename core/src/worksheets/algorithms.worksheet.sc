@@ -18,7 +18,7 @@ def trainGraph: Graph[String, Int] = new Graph[String, Int] {
 
 // Non-oriented graph
 def noGraph: Graph[String, Any] = new Graph[String, Any] {
-  def vertices: Set[String] = Set("A", "B", "C", "D", "E")
+  def vertices: Set[String] = Set("A", "B", "C", "D", "E", "Z", "W")
 
   def neighbours(vertex: String): Set[(String, Any)] = vertex match {
     case "A" => Set(("B", ()), ("E", ()))
@@ -26,6 +26,11 @@ def noGraph: Graph[String, Any] = new Graph[String, Any] {
     case "C" => Set(("B", ()))
     case "D" => Set(("B", ()), ("E", ()))
     case "E" => Set(("A", ()), ("D", ()))
+
+    // 2 independant vertices
+    case "Z" => Set(("W", ()))
+    case "W" => Set(("Z", ()))
+
     case _ => Set.empty
   }
 }
@@ -34,7 +39,7 @@ trainGraph.vertices
 trainGraph.neighbours("Paris")
 trainGraph.neighbours("Bordeaux")
 
-def DFS[V, E](G: Graph[V, E], v: V) = {
+def DFS[V, E](G: Graph[V, E], v: V) : Set[V] = {
   val visited = Set.empty[V]
   
   @tailrec
@@ -56,6 +61,31 @@ DFS(trainGraph, "Paris")
 DFS(trainGraph, "Lyon")
 DFS(noGraph, "A")
 DFS(noGraph, "E")
+DFS(noGraph, "W")
+
+def BFS[V,E](G: Graph[V,E], v:V): Set[V] = {
+  val visited = Set.empty[V]
+  @tailrec
+  def bfsHelper(visited: Set[V], queue: List[V]) : Set[V] = queue match 
+    case Nil => visited
+    case head :: tail => 
+      if (visited.contains(head)) {
+        bfsHelper(visited, tail)
+      } else {
+        val neighboursVertices = G.neighbours(head).map(_._1) 
+        val newQueue = tail ++ neighboursVertices.toList
+        bfsHelper(visited + head, newQueue )
+      }
+  bfsHelper(Set.empty[V], List(v))     
+}
+
+BFS(trainGraph, "Bordeaux")
+BFS(trainGraph, "Paris")
+BFS(trainGraph, "Lyon")
+BFS(noGraph, "A")
+BFS(noGraph, "E")
+BFS(noGraph, "Z")
+
 
 
 
