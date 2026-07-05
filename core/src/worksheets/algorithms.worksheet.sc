@@ -7,9 +7,9 @@ trait Graph[V, E] {
 }
 
 // Oriented graph without cycle
-def trainGraph: Graph[String, Int] = new Graph[String, Int] {
+def trainGraph: Graph[String, Double] = new Graph[String, Double] {
   def vertices: Set[String] = Set("Paris", "Lyon", "Bordeaux")
-  def neighbours(vertex : String): Set[(String, Int)] = vertex match {
+  def neighbours(vertex : String): Set[(String, Double)] = vertex match {
     case "Paris" => Set(("Lyon", 450), ("Bordeaux", 300))
     case "Lyon" => Set(("Bordeaux", 200))
     case "Bordeaux" => Set.empty
@@ -31,19 +31,19 @@ def orientedCycleGraph: Graph[String, Any] = new Graph[String, Any] {
 }
 
 // Non-oriented graph with cycle (A -- B -- D -- E -- A)
-def noGraph: Graph[String, Any] = new Graph[String, Any] {
+def noGraph: Graph[String, Double] = new Graph[String, Double] {
   def vertices: Set[String] = Set("A", "B", "C", "D", "E", "Z", "W")
 
-  def neighbours(vertex: String): Set[(String, Any)] = vertex match {
-    case "A" => Set(("B", ()), ("E", ()))
-    case "B" => Set(("A", ()), ("C", ()), ("D", ()))
-    case "C" => Set(("B", ()))
-    case "D" => Set(("B", ()), ("E", ()))
-    case "E" => Set(("A", ()), ("D", ()))
+  def neighbours(vertex: String): Set[(String, Double)] = vertex match {
+    case "A" => Set(("B", 2.0), ("E", 5.0))
+    case "B" => Set(("A", 1.5), ("C", 1.0), ("D", 1.3))
+    case "C" => Set(("B", 3.2))
+    case "D" => Set(("B", 1.2), ("E", 3.1))
+    case "E" => Set(("A", 1.0), ("D", 2.0))
 
     // 2 independant vertices
-    case "Z" => Set(("W", ()))
-    case "W" => Set(("Z", ()))
+    case "Z" => Set(("W", 1.0))
+    case "W" => Set(("Z", 1.0))
 
     case _ => Set.empty
   }
@@ -185,11 +185,62 @@ def hasUndirectedCycle[V,E](G: Graph[V,E], v:V): Boolean = {
 hasUndirectedCycle(noGraph, "A")
 hasUndirectedCycle(noGraph, "Z")
 
+def dijkstra[V](G: Graph[V, Double], source: V): Map[V, (Double, Option[V])] = {
 
-def hasCycle[V,E](G: Graph[V,E]): Boolean = {
-  return true
+  @tailrec
+  def loop(
+    // frontier: candidates not yet finalized -> (vertex, tentative distance, predecessor)
+    frontier: List[(V, Double, Option[V])],
+    // finalized: shortest distance + predecessor, once confirmed minimal
+    finalized: Map[V, (Double, Option[V])]
+  ): Map[V, (Double, Option[V])] = frontier match {
+    case Nil => finalized // nothing left to process, all reachable vertices are finalized
+
+    case _ =>
+      // extract the candidate with the smallest distance 
+      val (vertex, dist, pred) = frontier.minBy(_._2)
+      val rest = frontier.filterNot(_ == (vertex, dist, pred))
+
+      if (finalized.contains(vertex)) {
+        // stale entry: vertex was already finalized with a shorter distance earlier
+        loop(rest, finalized)
+      } else {
+        // distance is now guaranteed minimal for vertex
+        val newFinalized = finalized + (vertex -> (dist, pred))
+
+        // relax neighbours: propose new tentative distances through this vertex
+        val neighbourUpdates = G.neighbours(vertex).toList.collect {
+          case (neighbour, weight) if !newFinalized.contains(neighbour) =>
+            (neighbour, dist + weight, Some(vertex)) // remember we arrived via vertex
+        }
+        loop(rest ++ neighbourUpdates, newFinalized)
+      }
+  }
+  // start from source: distance 0, no predecessor
+  loop(List((source, 0, None)), Map.empty[V, (Double, Option[V])])
 }
 
+// Walks the predecessor chain backwards from target to source
+def reconstructPath[V](result: Map[V, (Double, Option[V])], target: V): List[(V, Double)] = {
+
+  @tailrec
+  def loop(current: V, acc: List[(V, Double)]): List[(V, Double)] = result.get(current) match {
+    case Some((dist, Some(pred))) => loop(pred, (current, dist) :: acc) // keep walking back
+    case Some((dist, None))       => (current, dist) :: acc            // reached source
+    case None                     => acc                                // unknown vertex, stop
+  }
+
+  loop(target, Nil)
+}
+
+val result1 = dijkstra(trainGraph, "Paris")
+reconstructPath(result1, "Lyon")
+reconstructPath(result1, "Bordeaux")
+
+val result2 = dijkstra(noGraph, "A")
+reconstructPath(result2, "C")
+reconstructPath(result2, "E")
+reconstructPath(result2, "Z")
 
 
 
