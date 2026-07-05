@@ -108,18 +108,22 @@ BFS(noGraph, "A")
 BFS(noGraph, "E")
 BFS(noGraph, "Z")
 
-// With DFS and vertix color state (white, gray, black)
+// Cycle detection for oriented graph with DFS and vertix color state (white, gray, black)
 def hasDirectedCycle[V,E](G: Graph[V,E], v:V): Boolean = {
 
-  // 3 colors : 
-    // White: Unvisited
-    // Gray: On the DFS path 
-    // Black: Fully explored
+  /* 
+  3 colors : 
+    White: Unvisited
+    Gray: On the DFS path 
+    Black: Fully explored
+    */
   enum State: 
     case White, Gray, Black
   
-  // Enter = First time we discover a vertex 
-  // Exit = Done exploring
+  /*
+  Enter = First time we discover a vertex 
+  Exit = Done exploring
+  */
   enum Action[+V]:
     case Enter(vertex: V)
     case Exit(vertex: V)
@@ -159,11 +163,28 @@ hasDirectedCycle(trainGraph, "Lyon")
 hasDirectedCycle(orientedCycleGraph, "A")
 hasDirectedCycle(orientedCycleGraph, "D")
 
+// Cycle detection for unoriented graph with DFS
+def hasUndirectedCycle[V,E](G: Graph[V,E], v:V): Boolean = {
+  @tailrec 
+  def undirectedCycleHelper(stack: List[(V, Option[V])], visited: Set[V]): Boolean = stack match
+    case Nil => false
+    case (vertex, parent) :: tail =>
+      if (visited.contains(vertex)) { // Vertex already visited from a different path
+        true // Cycle detected
+      } else {
+        val neighbours = G.neighbours(vertex).map(_._1).toList 
 
+        // We remove the parent vertex because A -- B is not a cycle
+        val toExplore = neighbours.filterNot(neighbour => parent.contains(neighbour))
+        val newStack = toExplore.map(neighbour => (neighbour, Some(vertex))) ++ tail
+        undirectedCycleHelper(newStack, visited + vertex)
+      }
+  undirectedCycleHelper(List((v, None)), Set.empty[V])
+  }
 
-def hasUndirectedCycle[V,E](G: Graph[V,E]): Boolean = {
-  return true
-}
+hasUndirectedCycle(noGraph, "A")
+hasUndirectedCycle(noGraph, "Z")
+
 
 def hasCycle[V,E](G: Graph[V,E]): Boolean = {
   return true
