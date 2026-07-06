@@ -8,24 +8,20 @@ lazy val core = project
   .settings(
     name := "scalaGraph-core",
     version := "0.1.0-SNAPSHOT",
-
     scalaVersion := scala3Version,
-
     libraryDependencies ++= Seq(
       "org.scalatest" %% "scalatest" % scalaTestVersion % Test,
       "dev.zio" %% "zio-json" % zioJsonVersion
     )
   )
 
-  lazy val app = project
+lazy val app = project
   .in(file("app"))
   .dependsOn(core)
   .settings(
     name := "scalaGraph-app",
     version := "0.1.0-SNAPSHOT",
-
     scalaVersion := scala3Version,
-
     libraryDependencies ++= Seq(
       "dev.zio" %% "zio" % zioVersion
     )
