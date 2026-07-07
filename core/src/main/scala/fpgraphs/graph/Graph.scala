@@ -25,4 +25,7 @@ trait Graph[A]:
   final def successors: A => List[(A, Double)] =
     v => neighbors(v).toList.map(e => (e.to, e.weight))
 
+  def removeEdgesBetween(from: A, to: A): Graph[A] =
+  neighbors(from).filter(_.to == to).foldLeft(this)(_.removeEdge(_))
+
 end Graph
