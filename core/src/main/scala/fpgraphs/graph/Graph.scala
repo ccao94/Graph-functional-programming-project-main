@@ -2,10 +2,10 @@ package fpgraphs.graph
 
 trait Graph[A]:
 
-  // true for a directed graph, false for an undirected graph.
+  // true for a directed graph, false for an undirected graph
   def isDirected: Boolean
 
-  // All vertices in the graph (including isolated vertices).
+  // All vertices in the graph (including isolated vertices)
   def vertices: Set[A]
 
   // All edges. For an undirected graph, each edge appears only once (canonical representation)
@@ -13,7 +13,7 @@ trait Graph[A]:
 
   def neighbors(v: A): Set[Edge[A]]
 
-  /** Vertices adjacent to `v` (convenient shortcut for BFS/DFS). */
+  // Vertices adjacent to `v` (convenient shortcut for BFS/DFS)
   def adjacent(v: A): Set[A] = neighbors(v).map(_.to)
 
   def addVertex(v: A): Graph[A]
