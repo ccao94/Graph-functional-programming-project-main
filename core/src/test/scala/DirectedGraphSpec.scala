@@ -44,8 +44,22 @@ class DirectedGraphSpec extends AnyFlatSpec with Matchers:
   it should "be immutable: operations return a new graph" in {
     val g0 = DirectedGraph.of(List("A", "B"), List(Edge("A", "B", 1.0)))
     val g1 = g0.addEdge(Edge("A", "B", 9.0))
-    g0.edges shouldBe Set(Edge("A", "B", 1.0)) // g0 inchangé
+    g0.edges shouldBe Set(Edge("A", "B", 1.0))
     g1.edges should contain(Edge("A", "B", 9.0))
   }
 
+  it should "remove edges between two vertices without touching the reverse direction" in {
+    val g = DirectedGraph.of(
+      List("A", "B"),
+      List(Edge("A", "B", 1.0), Edge("B", "A", 3.0))
+    )
+    val g2 = g.removeEdgesBetween("A", "B")
+    g2.edges shouldBe Set(Edge("B", "A", 3.0))
+    g2.vertices shouldBe Set("A", "B")
+  }
+
+  it should "be a no-op when there is no edge between the given vertices" in {
+    val g = DirectedGraph.of(List("A", "B", "C"), List(Edge("A", "B", 1.0)))
+    g.removeEdgesBetween("A", "C").edges shouldBe Set(Edge("A", "B", 1.0))
+  }
 end DirectedGraphSpec
